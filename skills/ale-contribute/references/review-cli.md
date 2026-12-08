@@ -58,7 +58,7 @@ music · data from 3 s ago · GitHub AgentsLastExam/ale-tasks-music · Hub ale-m
 
 TASK                             STAGE       NEXT                                        PR     UPDATED
 guitar_transcription             2 Run       run this version and upload the records     #2     1 d ago
-reaper_longwayhome_mastering     4 Revise    revise (3 errors, 2 warnings)               #7     5 d ago
+reaper_longwayhome_mastering     4 Revise    revise (errors 3, warnings 2)               #7     5 d ago
 ...
 review queue: 1/10 running
 ```
@@ -79,7 +79,7 @@ code tree 131ea143 + material tree fbfe5f9e · 4 s ago
      no usable run record of this version
      older version c3cd8371: 3 episodes (3b3e002f, 6c332b5f); code and material changed since
  · 3 Review  1/3 rounds used
-     20261202-c6cb2b7f-1 · revise · 1 errors, 5 warnings (an older version)
+     20261202-c6cb2b7f-1 · revise · errors 1, warnings 5 (an older version)
 
 Next: run this version and upload the records
   run it from a clean, pushed checkout and upload (SKILL.md section 3), then: python3 ale_review.py review guitar_transcription
@@ -126,7 +126,7 @@ When the Task is ready, it shows what will be reviewed and asks you to confirm:
 $ python3 scripts/ale_review.py review reaper_project_reproduction
 tasks/reaper_project_reproduction · PR #8 (author) · round 2 of 3
 runs      2: 8e1f0c2a/gpt-6.2-sol 0.59, 8e1f0c2a/claude-opus-5-5 0.0
-previous  20261202-3b8e5f8f-1 (revise): 1 errors, 4 warnings; the reviewer checks each one again
+previous  20261202-3b8e5f8f-1 (revise): errors 1, warnings 4; the reviewer checks each one again
 queue     3/10 running
 The result is posted to PR #8 as an "ALE 自动审核" (ALE automated review) comment and stored in the Hub -reviews dataset.
 Queue this review? [y/N] y
@@ -142,7 +142,9 @@ The limits:
 - **Changes while queued.** If the Task changes while it waits in the queue, the request ends as
   "not started", with the reason, and you ask again.
 - **Three rounds.** A Task gets at most three reviews; after that a maintainer takes it over.
-- **Queue limits.** At most 10 reviews run at once, and a domain can make at most 30 requests a day.
+- **Queue limits.** At most 10 reviews run at once, at most 5 of them from one domain, and a
+  domain can make at most 30 requests a day. A review that could not be completed (an
+  infrastructure failure) does not use up a round.
 
 The review is automated and no person checks it before it is posted: it is not the maintainer's acceptance.
 
@@ -151,9 +153,10 @@ The review is automated and no person checks it before it is posted: it is not t
 ```
 $ python3 scripts/ale_review.py show 20261208-9d53ef --wait
 20261208-9d53ef · tasks/reaper_project_reproduction · done · asked 2026-12-08T10:21:00+00:00
-round 2 · dd80792e · revise · 0 errors, 2 warnings
-  fixed      env.missing-reference-audio (error)
-  open       verify.threshold-unexplained (warning)
+round 2 · dd80792e · revise · errors 0, warnings 2
+  (compared by finding code; the reviewer rechecks every finding of the previous round, so one not reported again is usually fixed, but the summary of this round decides)
+  not reported again env.missing-reference-audio (error)
+  still open verify.threshold-unexplained (warning)
   new        inputs.duplicate-stem (warning)
 
 Summary
@@ -165,9 +168,11 @@ Posted to the PR: https://github.com/AgentsLastExam/ale-tasks-music/pull/8#issue
 ```
 
 - **`--wait`** keeps checking until the review is done.
-- **Comparison.** "fixed / open / new" compares this round's findings with the previous round's,
-  by finding code. The reviewer is given the previous round's findings and reports one that is
-  still there under the same code.
+- **Comparison.** "not reported again / still open / new" compares this round's findings with
+  the previous round's, by finding code. The reviewer is given the previous round's findings and
+  reports one that is still there under the same code; the round's summary names the fixed ones.
+- **While waiting.** `show` says how many requests are ahead in the queue, or how long ago the
+  review started. Stopping `--wait` (Ctrl-C) does not stop the review.
 - **Withheld findings.** A review a maintainer ran by hand shows its findings only after they
   were posted to GitHub.
 
