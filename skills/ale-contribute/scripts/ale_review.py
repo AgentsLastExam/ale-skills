@@ -74,6 +74,12 @@ TEXT = {
         "next_line": "下一步：{text}",
         "hint_run": "从干净、已推送的 checkout 重跑并上传（SKILL.md 第 3 节），然后：{prog} review {task}",
         "hint_package": "按上面的原因补齐后推送；格式检查会在 PR 上自动重跑。",
+        "hint_revise": "看意见：{prog} show {task}；改完推送、重跑并上传，再 {prog} review {task}。对某条有异议就在 PR 里回复。",
+        "queued_where": "前面还有 {ahead} 个排队，运行中 {running}/{max}",
+        "running_for": "已开始 {age}",
+        "no_requests": "这个领域还没有审核申请。",
+        "login_needs_domain": "要登录哪个领域：{prog} login <domain> --url <地址>",
+        "fixed_note": "（按发现的 code 对比；审核方会逐条复查上一轮，没再报的通常是已改好，但请以本轮摘要为准）",
         "not_ready": "{task} 现在还不能审核：", "p_package_format": "格式检查{state}（{source}）",
         "p_format_unrun": "未运行", "p_format_failed": "未通过",
         "p_package_assets": "HF 上缺素材：{roots} → ale assets push <task 路径>，再 ale assets status 应为 clean",
@@ -96,7 +102,7 @@ TEXT = {
         "req_line": "{id} · {task} · {status} · 申请于 {at}",
         "waiting": "等待中… {status}，已等 {mins} 分钟", "failed": "审核失败：{error}\n可以重新申请；同一问题反复出现请联系维护者。",
         "show_head": "第 {round} 轮 · {commit} · {decision} · {counts}", "posted": "已发到 PR：{url}",
-        "stored": "记录：{url}", "cmp": {"fixed": "已修复", "open": "仍存在", "new": "新发现"},
+        "stored": "记录：{url}", "cmp": {"fixed": "这轮未再报", "open": "仍存在", "new": "新发现"},
         "severity": {"error": "必须改", "warning": "建议"}, "summary": "摘要", "findings": "发现",
         "history_v": "{mark} 版本 代码 {code} + 素材 {material}{current}", "history_current": "（当前）",
         "history_runs": "    运行 {list}", "history_review": "    审核 {line}",
@@ -125,7 +131,7 @@ TEXT = {
         "next": {
             "complete_package": "complete the package: {stuck}", "upload_run": "run this version and upload the records",
             "ask_review": "ready: review {task}", "in_review": "under review ({request})",
-            "revise": "revise ({error} errors, {warning} warnings)", "await_merge": "waiting for the maintainer to merge",
+            "revise": "revise (errors {error}, warnings {warning})", "await_merge": "waiting for the maintainer to merge",
             "none": "—"},
         "password": "Password for domain {domain}: ", "signed_in": "Signed in to {domain} until {until}. Token saved to {path} (only you can read it).",
         "owner_scope": " (owner password: every domain is visible)",
@@ -147,12 +153,18 @@ TEXT = {
         "problem": {"no_result": "no result.json", "no_lock": "no lock.json", "no_verification": "no verification.json",
                     "no_reward": "no reward"},
         "rounds": "{used}/{max} rounds used", "review_line": "{id} · {decision} · {counts}{note}",
-        "counts": "{error} errors, {warning} warnings", "withheld": "findings published once the maintainer confirms them",
+        "counts": "errors {error}, warnings {warning}", "withheld": "findings published once the maintainer confirms them",
         "not_this_version": " (an older version)", "decides": " (decides the stage)",
         "decision": {"pass": "pass", "revise": "revise", "infrastructure_failure": "not completed", None: "—"},
         "next_line": "Next: {text}",
         "hint_run": "run it from a clean, pushed checkout and upload (SKILL.md section 3), then: {prog} review {task}",
         "hint_package": "fix the reasons above and push; the format check reruns on the pull request.",
+        "hint_revise": "read the findings: {prog} show {task}; push the fix, rerun and upload, then {prog} review {task}. Disagree with one? Reply on the PR.",
+        "queued_where": "{ahead} ahead in the queue, {running}/{max} running",
+        "running_for": "started {age}",
+        "no_requests": "No review requests in this domain yet.",
+        "login_needs_domain": "Which domain? {prog} login <domain> --url <address>",
+        "fixed_note": "(compared by finding code; the reviewer rechecks every finding of the previous round, so one not reported again is usually fixed, but the summary of this round decides)",
         "not_ready": "Cannot review {task} yet:", "p_package_format": "format check {state} ({source})",
         "p_format_unrun": "has not run", "p_format_failed": "failed",
         "p_package_assets": "material missing on the Hub: {roots} → ale assets push <task path>, then ale assets status must say clean",
@@ -175,7 +187,7 @@ TEXT = {
         "req_line": "{id} · {task} · {status} · asked {at}",
         "waiting": "waiting… {status}, {mins} min so far", "failed": "The review failed: {error}\nAsk again; if it keeps failing, tell the maintainer.",
         "show_head": "round {round} · {commit} · {decision} · {counts}", "posted": "Posted to the PR: {url}",
-        "stored": "Record: {url}", "cmp": {"fixed": "fixed", "open": "still open", "new": "new"},
+        "stored": "Record: {url}", "cmp": {"fixed": "not reported again", "open": "still open", "new": "new"},
         "severity": {"error": "error", "warning": "warning"}, "summary": "Summary", "findings": "Findings",
         "history_v": "{mark} version code {code} + material {material}{current}", "history_current": " (current)",
         "history_runs": "    runs    {list}", "history_review": "    review  {line}",
@@ -198,7 +210,7 @@ TEXT = {
         "bad_url": "The server address must start with https://.",
     },
 }
-PROG = "python3 ale_review.py"
+PROG = "python3 " + (sys.argv[0] if sys.argv and sys.argv[0].endswith(".py") else "ale_review.py")
 
 
 class Done(Exception):
@@ -356,7 +368,9 @@ def emit(args, doc):
 
 # ---- commands ------------------------------------------------------------------------------
 def login(args, w, client):
-    domain = args.target or pick_domain(args, w)
+    domain = args.target or args.domain
+    if not domain:
+        raise Done(EXIT["other"], w("login_needs_domain"))
     password = os.environ.get("ALE_REVIEW_PASSWORD") or getpass.getpass(w("password", domain=domain))
     doc = client.call("POST", "/api/v1/login", domain, body={"domain": domain, "password": password}, token=False)
     if "error" in doc:
@@ -541,6 +555,8 @@ def status(args, w, client):
         print("  " + w("hint_run", task=doc["task"].removeprefix("tasks/")))
     elif doc["next"]["code"] == "complete_package":
         print("  " + w("hint_package"))
+    elif doc["next"]["code"] == "revise":
+        print("  " + w("hint_revise", task=doc["task"].removeprefix("tasks/")))
 
 
 def problem_lines(w, problems):
@@ -578,6 +594,10 @@ def print_review(w, out):
     if request:
         print(w("req_line", id=request["id"], task=out["task"], status=w(f"req_status.{request['status']}"),
                 at=request["requested_at"]))
+        if request["status"] == "queued" and "ahead" in request:
+            print("  " + w.dim(w("queued_where", ahead=request["ahead"], **request["queue"])))
+        if request["status"] == "running" and request.get("started_at"):
+            print("  " + w.dim(w("running_for", age=w.ago(request["started_at"]))))
         if request["status"] == "not_ready":
             for line in problem_lines(w, request.get("problems") or []):
                 print("  " + (" " * 2 + line if line.startswith(" ") else w.bad("✗ ") + line))
@@ -590,6 +610,8 @@ def print_review(w, out):
     print(w.bold(w("show_head", round=out.get("round") or (request or {}).get("round") or "?", commit=short(review["commit"]),
                    decision=paint(decision), counts=w.counts(review["counts"]))))
     if out.get("compare"):
+        if out["compare"]["fixed"]:
+            print("  " + w.dim(w("fixed_note")))
         for kind in ("fixed", "open", "new"):
             for item in out["compare"][kind]:
                 print(f"  {pad(w(f'cmp.{kind}'), 10)} {item['code']} ({w('severity.' + item['severity'])})")
@@ -633,7 +655,7 @@ def review(args, w, client):
     if doc.get("error") == "already_reviewed":
         if not emit(args, doc):
             print(w("already_reviewed"))
-            print_review(w, {"task": task, "review": doc["review"]})
+            print_review(w, {"task": task, "review": doc["review"], "round": doc.get("round")})
         return
     if doc.get("error") in ("rounds_used", "domain_daily_limit"):
         if not emit(args, doc):
@@ -720,6 +742,8 @@ def requests(args, w, client):
         fail(w, doc, domain)
     if emit(args, doc):
         return
+    if not doc["requests"]:
+        print(w("no_requests"))
     for r in doc["requests"]:
         line = w("req_line", id=r["id"], task=r["path"], status=w(f"req_status.{r['status']}"), at=r["requested_at"])
         decision = r.get("decision")
@@ -734,7 +758,8 @@ def check(args, w, client):
     top = git("rev-parse", "--show-toplevel").stdout.strip()
     if not top:
         raise Done(EXIT["other"], w("check_no_repo", dir=repo))
-    local = git("rev-parse", f"HEAD:{task}").stdout.strip()
+    found = git("rev-parse", "--verify", "--quiet", f"HEAD:{task}")
+    local = found.stdout.strip() if found.returncode == 0 else ""
     if not local:
         raise Done(EXIT["other"], w("check_no_path", task=task))
     dirty = [line[3:] for line in git("status", "--porcelain", "--", task).stdout.splitlines()]
@@ -779,6 +804,8 @@ def main():
     if args.command == "lang" and args.target not in TEXT:
         parser.error("lang zh|en")
     try:
+        if args.command == "login" and not (args.target or args.domain):
+            raise Done(EXIT["other"], words("login_needs_domain"))
         COMMANDS[args.command](args, words, None if args.command in ("lang", "logout") else Client(args, words))
     except Done as done:
         if done.text:
