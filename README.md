@@ -7,7 +7,7 @@ also plain documentation for people.
 
 | Skill | Use it to |
 |---|---|
-| [`ale-contribute`](skills/ale-contribute/SKILL.md) | submit a Task to your domain's repository with its material on Hugging Face, and upload the run records (trajectories) `ale run` produces |
+| [`ale-contribute`](skills/ale-contribute/SKILL.md) | submit a Task to your domain's repository with its material on Hugging Face, upload the run records (trajectories) `ale run` produces, and check its review status or ask for a review |
 
 ## Install
 

@@ -1,6 +1,6 @@
 ---
 name: ale-contribute
-description: How a participant in Agents' Last Exam (ALE) submits a Task to their domain's repository (AgentsLastExam/ale-tasks-<domain>) with its material on Hugging Face, and submits the run records (trajectories) that `ale run` produces to the domain's run-record dataset. Use when asked to add, change or submit an ALE Task, push Task assets, run a Task with an agent, or upload / share ALE run traces.
+description: How a participant in Agents' Last Exam (ALE) submits a Task to their domain's repository (AgentsLastExam/ale-tasks-<domain>) with its material on Hugging Face, and submits the run records (trajectories) that `ale run` produces to the domain's run-record dataset. Use when asked to add, change or submit an ALE Task, push Task assets, run a Task with an agent, upload / share ALE run traces, or check a Task's review status and ask for a review.
 ---
 
 # Contributing Tasks and run records to ALE
@@ -206,6 +206,21 @@ ready ones together and opens one pull request per blocked Task), and the reposi
    `--dry-run` to upload; it needs `huggingface_hub` (`uv run --with huggingface_hub python3 …`).
 4. Episodes are uploaded exactly as `ale run` wrote them. Results are compared only within one Task
    version; never edit, merge or re-file a run under another version.
+
+## 4. Check status and ask for a review
+
+Nothing is reviewed automatically. Once the pull request, the material and a run record of the
+same Task version are in place, sign in once with the address and password your domain lead gave you,
+then ask for a review:
+
+```bash
+python3 scripts/ale_review.py login <domain> --url <address>
+python3 scripts/ale_review.py review <task>
+```
+
+It checks first and tells you what is still missing, for example a run record of the current
+version. The result is posted on the pull request as an "ALE 自动审核" (automated review) comment. `summary`, `status`
+and `show` tell you where each Task stands. See [references/review-cli.md](references/review-cli.md).
 
 ## Troubleshooting
 
