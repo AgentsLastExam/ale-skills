@@ -78,7 +78,7 @@ code tree 131ea143 + material tree fbfe5f9e · 4 s ago
  ✗ 2 Run
      no usable run record of this version
      older version c3cd8371: 3 episodes (3b3e002f, 6c332b5f); code and material changed since
- · 3 Review  1/3 rounds used
+ · 3 Review  1 rounds so far
      20261202-c6cb2b7f-1 · revise · errors 1, warnings 5 (an older version)
 
 Next: run this version and upload the records
@@ -124,7 +124,7 @@ When the Task is ready, it shows what will be reviewed and asks you to confirm:
 
 ```
 $ python3 scripts/ale_review.py review reaper_project_reproduction
-tasks/reaper_project_reproduction · PR #8 (author) · round 2 of 3
+tasks/reaper_project_reproduction · PR #8 (author) · round 2
 runs      2: 8e1f0c2a/gpt-6.2-sol 0.59, 8e1f0c2a/claude-opus-5-5 0.0
 previous  20261202-3b8e5f8f-1 (revise): errors 1, warnings 4; the reviewer checks each one again
 queue     3/10 running
@@ -141,10 +141,9 @@ The limits:
   again. A version is never reviewed twice.
 - **Changes while queued.** If the Task changes while it waits in the queue, the request ends as
   "not started", with the reason, and you ask again.
-- **Three rounds.** A Task gets at most three reviews; after that a maintainer takes it over.
 - **Queue limits.** At most 10 reviews run at once, at most 5 of them from one domain, and a
   domain can make at most 30 requests a day. A review that could not be completed (an
-  infrastructure failure) does not use up a round.
+  infrastructure failure) is not counted as a round.
 
 The review is automated and no person checks it before it is posted: it is not the maintainer's acceptance.
 
@@ -192,7 +191,7 @@ The domain's recent review requests and their state.
 | 1 | anything else (unknown Task, wrong arguments, cancelled) |
 | 2 | the Task is not ready, or `check` found differences: the output says what |
 | 3 | not signed in, wrong password, or the token is for another domain |
-| 4 | limit reached (three rounds for this Task, or the domain's requests today) |
+| 4 | limit reached (the domain's review requests today) |
 | 5 | the server could not be reached, failed, or the review failed |
 
 ## Settings
