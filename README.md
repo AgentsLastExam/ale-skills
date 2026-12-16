@@ -1,13 +1,13 @@
 # ALE skills
 
-Agent skills for people working on [Agents' Last Exam](https://github.com/AgentsLastExam/ale).
+Agent skills for people working on [Agents' Last Exam](https://github.com/AgentsLastExam/orbit).
 Each folder under `skills/` is one skill: a `SKILL.md` with instructions an AI coding agent
 (Claude Code, Codex and others that read `SKILL.md`) follows, plus any scripts it uses. They are
 also plain documentation for people.
 
 | Skill | Use it to |
 |---|---|
-| [`ale-contribute`](skills/ale-contribute/SKILL.md) | submit a Task to your domain's repository with its material on Hugging Face, upload the run records (trajectories) `ale run` produces, and check its review status or ask for a review |
+| [`ale-contribute`](skills/ale-contribute/SKILL.md) | submit a Task to your domain's repository with its material on Hugging Face, upload the run records (trajectories) `orbit run` produces, and check its review status or ask for a review |
 
 ## Install
 

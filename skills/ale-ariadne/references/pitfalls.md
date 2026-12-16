@@ -66,7 +66,7 @@ A rule drawn from one incident tends to be applied too widely afterwards. Each r
 
 Where the limit is not yet known, write "not yet known". Do not supply a limit that no run or statement of the expert supports.
 
-Where the pitfall concerns scoring, the submission that exposed it is itself a counter-example the agent judge must handle. Keep it as a calibration case with the expected score set by the expert, as steps 2, 4 and 5 already require, and name that case in the record. `ale calibrate` then tests it again after every later change.
+Where the pitfall concerns scoring, the submission that exposed it is itself a counter-example the agent judge must handle. Keep it as a calibration case with the expected score set by the expert, as steps 2, 4 and 5 already require, and name that case in the record. `orbit calibrate` then tests it again after every later change.
 
 ## Where the record goes
 

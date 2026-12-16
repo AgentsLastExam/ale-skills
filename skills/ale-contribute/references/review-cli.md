@@ -30,7 +30,7 @@ same password signs in on the review console page, which then shows only your do
 ## How a Task moves
 
 A Task version is its folder's code on GitHub plus its material on Hugging Face. Changing either
-one makes a new version: a new commit on the pull request or a new `ale assets push`. Each new
+one makes a new version: a new commit on the pull request or a new `orbit assets push`. Each new
 version starts again from stage 1 or 2. Run records and reviews of earlier versions are kept as
 history, but they no longer count.
 
@@ -96,7 +96,7 @@ Run it inside your clone of the domain repository, or pass `--repo-dir`:
 $ python3 scripts/ale_review.py check guitar_transcription --repo-dir ../ale-tasks-music
 code      your HEAD's Task tree 9f02e1a0 ≠ what the server sees 131ea143 → git push
           uncommitted: tests/verify.py → commit first
-material  not compared: run orbit/ale assets status tasks/guitar_transcription; it must say clean
+material  not compared: run orbit assets status tasks/guitar_transcription; it must say clean
 runs      0 usable records of this version on the server
 ```
 
