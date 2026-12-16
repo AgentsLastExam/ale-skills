@@ -60,6 +60,7 @@ TEXT = {
         "version": "代码树 {code} + 素材树 {material}",
         "s1": "1 任务包", "s2": "2 跑分", "s3": "3 审核",
         "format_line": "格式检查  {state}（{source}）", "format_none": "格式检查  还没有结果",
+        "via_console": "，GitHub 没跑，中控台代跑",
         "assets_line": "素材      {roots}", "assets_missing": "{root} 缺", "blocked_line": "task.toml 声明 blocked = true：{reason}",
         "legacy_line": "仍是旧格式 task.yaml",
         "runs_ok": "本版本有 {n} 条可用运行记录：{list}", "runs_none": "本版本还没有可用的运行记录",
@@ -83,6 +84,7 @@ TEXT = {
         "not_ready": "{task} 现在还不能审核：", "p_package_format": "格式检查{state}（{source}）",
         "p_format_unrun": "未运行", "p_format_failed": "未通过",
         "p_format_billing": "没能运行：GitHub Actions 额度用完或付款失败，不是任务的问题，等维护者处理后会重跑",
+        "p_format_absent": "没能运行：GitHub 没有为这次提交运行检查，不是任务的问题",
         "p_package_assets": "HF 上缺素材：{roots} → orbit assets push <task 路径>，再 orbit assets status 应为 clean",
         "p_package_blocked": "task.toml 写着 blocked = true（{reason}）；解除后删掉 blocked 和 blocked_reason",
         "p_package_legacy": "仍是旧格式 task.yaml，按 task-authoring.md 改成 task.toml",
@@ -146,6 +148,7 @@ TEXT = {
         "version": "code tree {code} + material tree {material}",
         "s1": "1 Package", "s2": "2 Run", "s3": "3 Review",
         "format_line": "format check  {state} ({source})", "format_none": "format check  no result yet",
+        "via_console": "; GitHub did not run it, the console did",
         "assets_line": "material      {roots}", "assets_missing": "{root} missing", "blocked_line": "task.toml says blocked = true: {reason}",
         "legacy_line": "still the old task.yaml format",
         "runs_ok": "{n} usable run records of this version: {list}", "runs_none": "no usable run record of this version",
@@ -169,6 +172,7 @@ TEXT = {
         "not_ready": "Cannot review {task} yet:", "p_package_format": "format check {state} ({source})",
         "p_format_unrun": "has not run", "p_format_failed": "failed",
         "p_format_billing": "could not run: the organization's GitHub Actions minutes or payment ran out; not a problem of the Task, it reruns once the maintainers fix it",
+        "p_format_absent": "could not run: GitHub ran no check on this commit; not a problem of the Task",
         "p_package_assets": "material missing on the Hub: {roots} → orbit assets push <task path>, then orbit assets status must say clean",
         "p_package_blocked": "task.toml says blocked = true ({reason}); remove blocked and blocked_reason once unblocked",
         "p_package_legacy": "still the old task.yaml format; convert to task.toml (task-authoring.md)",
@@ -523,7 +527,8 @@ def status(args, w, client):
     p = doc["package"]
     print(f" {mark(w, not p['stuck'])} {w('s1')}")
     f = p["format"]
-    print("     " + (w("format_line", state=f["state"], source=f["source"] or "—") if f["state"] else w("format_none")))
+    source = (f["source"] or "—") + (w("via_console") if f.get("via") == "console" else "")
+    print("     " + (w("format_line", state=f["state"], source=source) if f["state"] else w("format_none")))
     for problem in f["problems"][:5]:
         print("       " + w.dim(str(problem)[:160]))
     roots = [f"{root} {p['assets']['present'].get(root, 0)}" if p["assets"]["present"].get(root) else
@@ -567,8 +572,10 @@ def problem_lines(w, problems):
         code, facts = p["code"], p.get("facts")
         if code == "package_format":
             state = w("p_format_unrun") if not (facts or {}).get("state") else \
-                w("p_format_billing") if (facts or {}).get("state") == "not_run" else w("p_format_failed")
-            lines.append(w("p_package_format", state=state, source=(facts or {}).get("source") or "—"))
+                (w("p_format_billing") if (facts or {}).get("reason") == "github_billing" else w("p_format_absent")) \
+                if (facts or {}).get("state") == "not_run" else w("p_format_failed")
+            lines.append(w("p_package_format", state=state, source=((facts or {}).get("source") or "—")
+                           + (w("via_console") if (facts or {}).get("via") == "console" else "")))
             lines += ["    " + str(x)[:160] for x in (facts or {}).get("problems", [])[:5]]
         elif code == "package_assets":
             missing = [r for r in facts["required"] if not facts["present"].get(r)]
