@@ -82,6 +82,7 @@ TEXT = {
         "fixed_note": "（按发现的 code 对比；审核方会逐条复查上一轮，没再报的通常是已改好，但请以本轮摘要为准）",
         "not_ready": "{task} 现在还不能审核：", "p_package_format": "格式检查{state}（{source}）",
         "p_format_unrun": "未运行", "p_format_failed": "未通过",
+        "p_format_billing": "没能运行：GitHub Actions 额度用完或付款失败，不是任务的问题，等维护者处理后会重跑",
         "p_package_assets": "HF 上缺素材：{roots} → ale assets push <task 路径>，再 ale assets status 应为 clean",
         "p_package_blocked": "task.toml 写着 blocked = true（{reason}）；解除后删掉 blocked 和 blocked_reason",
         "p_package_legacy": "仍是旧格式 task.yaml，按 task-authoring.md 改成 task.toml",
@@ -167,6 +168,7 @@ TEXT = {
         "fixed_note": "(compared by finding code; the reviewer rechecks every finding of the previous round, so one not reported again is usually fixed, but the summary of this round decides)",
         "not_ready": "Cannot review {task} yet:", "p_package_format": "format check {state} ({source})",
         "p_format_unrun": "has not run", "p_format_failed": "failed",
+        "p_format_billing": "could not run: the organization's GitHub Actions minutes or payment ran out; not a problem of the Task, it reruns once the maintainers fix it",
         "p_package_assets": "material missing on the Hub: {roots} → ale assets push <task path>, then ale assets status must say clean",
         "p_package_blocked": "task.toml says blocked = true ({reason}); remove blocked and blocked_reason once unblocked",
         "p_package_legacy": "still the old task.yaml format; convert to task.toml (task-authoring.md)",
@@ -564,7 +566,8 @@ def problem_lines(w, problems):
     for p in problems:
         code, facts = p["code"], p.get("facts")
         if code == "package_format":
-            state = w("p_format_unrun") if not (facts or {}).get("state") else w("p_format_failed")
+            state = w("p_format_unrun") if not (facts or {}).get("state") else \
+                w("p_format_billing") if (facts or {}).get("state") == "not_run" else w("p_format_failed")
             lines.append(w("p_package_format", state=state, source=(facts or {}).get("source") or "—"))
             lines += ["    " + str(x)[:160] for x in (facts or {}).get("problems", [])[:5]]
         elif code == "package_assets":
