@@ -39,7 +39,7 @@ For a task at physical-world observation level 2, the part requiring an experime
 2. **Locate the problem.** Task statement, environment, scoring or calibration cases.
 3. **Correct the whole class of error together.** Do not correct only the instance found. For example, if one unit was not stated, check every quantity in the task statement.
 4. **Test two examples after the correction.** An answer that takes a different approach but is still correct should pass; a wrong answer lying just beyond the boundary should not.
-5. **Rerun `ale lint` and `ale calibrate`** and confirm that the four completion conditions of step 4 still hold.
+5. **Rerun `orbit lint` and `orbit calibrate`** and confirm that the four completion conditions of step 4 still hold.
 6. **Record the correction.** Record the change and its reason in `research/selfcheck.md`.
 7. **Repeat the trial runs and self-review.** After a correction, conduct another round of trial runs and self-review to confirm that the problem has been resolved.
 

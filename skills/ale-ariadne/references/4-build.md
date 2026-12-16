@@ -28,18 +28,18 @@ This is a preliminary build whose purpose is to confirm that the plan is workabl
     - The rubric is written into `verification_explanation` in `task.toml`. The agent judge works through the leaves on the basis of `problem-tree.toml` and the rubric.
     - `tests/test.sh` runs the agent judge and writes the score to `reward.json`; it writes each leaf's verdict and evidence, together with the overall judgement (claims supported, gaps, score), to `verification.json`.
     Fix random seeds wherever random numbers are used. Data reserved for the review and the reference answer are kept only in `tests/`.
-7. **Check repeatedly until all conditions are met.** Run `ale lint` and `ale calibrate`, correct what they report, and continue until the four completion conditions below are all met. The two commands are described under "`ale lint` and `ale calibrate`" below.
+7. **Check repeatedly until all conditions are met.** Run `orbit lint` and `orbit calibrate`, correct what they report, and continue until the four completion conditions below are all met. The two commands are described under "`orbit lint` and `orbit calibrate`" below.
 
-## `ale lint` and `ale calibrate`
+## `orbit lint` and `orbit calibrate`
 
-Running `ale` successfully on the expert's machine first exposes problems in the plan early. If `ale` is not yet installed on the expert's machine, install it following the instructions the project team gives to experts.
+Running `orbit` (the engine, formerly `ale`) successfully on the expert's machine first exposes problems in the plan early. If `orbit` is not yet installed on the expert's machine, install it following the instructions the project team gives to experts.
 
 | Command | Function | Prerequisite |
 |---|---|---|
-| `ale lint` | Checks the format and configuration of the task package without running it, for example whether `task.toml` is correct, whether open network access is justified, whether images have pinned versions, and whether keys are written into the configuration | `ale` installed |
-| `ale calibrate` | Runs each calibration case in `calibration/`, each time in a fresh environment: runs the case's `solve.sh`, has the agent judge score the result, and checks that the score falls within the range set in `[[calibration]]`. Failure to build the environment, scoring errors and timeouts all count as failures | Docker, for building the solving environment |
+| `orbit lint` | Checks the format and configuration of the task package without running it, for example whether `task.toml` is correct, whether open network access is justified, whether images have pinned versions, and whether keys are written into the configuration | `ale` installed |
+| `orbit calibrate` | Runs each calibration case in `calibration/`, each time in a fresh environment: runs the case's `solve.sh`, has the agent judge score the result, and checks that the score falls within the range set in `[[calibration]]`. Failure to build the environment, scoring errors and timeouts all count as failures | Docker, for building the solving environment |
 
-Run `ale lint` first and `ale calibrate` once it passes. The scoring must not be changed to make a calibration case pass; when a score falls outside its range, proceed as described under "Situations requiring a return to the expert" below.
+Run `orbit lint` first and `orbit calibrate` once it passes. The scoring must not be changed to make a calibration case pass; when a score falls outside its range, proceed as described under "Situations requiring a return to the expert" below.
 
 For a task at physical-world observation level 2, scores that require an experiment cannot be obtained here; handle them as described in "Tasks at physical-world observation level 2" in `references/2-research.md`, and record the parts not run in `research/selfcheck.md`.
 
@@ -117,7 +117,7 @@ The build is complete only when all four of the following are met:
 1. The calibration cases include at least the empty submission, with an expected score of 0.
 2. Every shortcut found in step 2 has been placed in `calibration/` as a calibration case.
 3. Neither the reference answer nor any content of `research/` leaks into the task statement or the solving environment.
-4. `ale calibrate` passes: every calibration case scores within the range set in `[[calibration]]`.
+4. `orbit calibrate` passes: every calibration case scores within the range set in `[[calibration]]`.
 
 ## Situations requiring a return to the expert
 
